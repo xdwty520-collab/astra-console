@@ -119,7 +119,7 @@ astra-console/
 |---|---|
 | 统计后台 | https://xdwty520.goatcounter.com/（与 CCD LAB 共用）|
 | 计数端点 | `https://xdwty520.goatcounter.com/count` |
-| 路径前缀 | `/astra-console`（用于区分本项目的流量）|
+| 区分方式 | 固定 path `/astra-console/`（用于区分本项目的流量）|
 | 配置文件 | `assets/config.js`（已填好；清空字段即可停用）|
 
 > 仅上报匿名访问路径，不采集个人数据、不使用 Cookie。
