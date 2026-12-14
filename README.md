@@ -111,15 +111,17 @@ astra-console/
 | 🧮 **按月成本估算** | 实验台内置：调用次数 × 输入/输出 tokens → 每月美元成本（按 $8 / $40 每百万 Token）|
 | 🔗 **可分享筛选状态** | 类别、排序写入 URL 参数，复制链接即可分享同一视图 |
 
-## 访问统计（可选）
+## 访问统计
 
-本站内置 [GoatCounter](https://www.goatcounter.com/) 集成（隐私友好、无 Cookie、免费）：
+已启用 [GoatCounter](https://www.goatcounter.com/)（隐私友好、无 Cookie、免费）：
 
-1. 注册 GoatCounter 并新建站点，得到形如 `https://YOURCODE.goatcounter.com/count` 的地址
-2. 打开 `assets/config.js`，把地址填进 `goatcounter` 字段
-3. 提交推送，GitHub Pages 自动更新即可生效
+| 项目 | 值 |
+|---|---|
+| 统计后台 | https://astra-console.goatcounter.com/ |
+| 计数端点 | `https://astra-console.goatcounter.com/count` |
+| 配置文件 | `assets/config.js`（已填好；清空字段即可停用）|
 
-> 未填写时不会加载任何统计脚本，也不会发起任何网络请求。
+> 仅上报匿名访问路径，不采集个人数据、不使用 Cookie。
 
 ![访问统计徽章](https://hits.sh/github.com/xdwty520-collab/astra-console.svg)
 
