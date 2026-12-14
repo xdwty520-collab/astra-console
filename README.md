@@ -117,8 +117,8 @@ astra-console/
 
 | 项目 | 值 |
 |---|---|
-| 统计后台 | https://astra-console.goatcounter.com/ |
-| 计数端点 | `https://astra-console.goatcounter.com/count` |
+| 统计后台 | https://astra.goatcounter.com/ |
+| 计数端点 | `https://astra.goatcounter.com/count` |
 | 配置文件 | `assets/config.js`（已填好；清空字段即可停用）|
 
 > 仅上报匿名访问路径，不采集个人数据、不使用 Cookie。
