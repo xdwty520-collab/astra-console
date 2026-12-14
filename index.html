@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Astra Console — GPT-6.3 Astra 资料与实验台</title>
+<meta name="description" content="GPT-6.3 Astra 的非官方资料与实验台：官方规格、基准对比、提示词实验台、迁移指南与来源引用。纯前端，静态数据。" />
+<meta name="theme-color" content="#05060a" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060a'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%238b7bff'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#overview" aria-label="Astra Console 首页">
+    <span class="mark" aria-hidden="true">✦</span>
+    <span class="wordmark">ASTRA<em>CONSOLE</em></span>
+  </a>
+  <nav class="tabs" id="tabs" aria-label="主导航">
+    <button class="tab-btn is-active" data-tab="overview">概览</button>
+    <button class="tab-btn" data-tab="bench">基准</button>
+    <button class="tab-btn" data-tab="lab">实验台</button>
+    <button class="tab-btn" data-tab="recipes">配方</button>
+    <button class="tab-btn" data-tab="migrate">迁移</button>
+    <button class="tab-btn" data-tab="sources">来源</button>
+  </nav>
+  <div class="chip"><span class="dot"></span>gpt-6.3-astra</div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= 概览 ================= -->
+  <section class="tab is-active" id="tab-overview" aria-labelledby="tab-overview-title">
+    <div class="hero">
+      <p class="eyebrow">OPENAI · RELEASED 2026-12-11 · FLAGSHIP</p>
+      <h1 id="tab-overview-title">GPT-6.3 Astra</h1>
+      <p class="lede" id="heroTagline"></p>
+      <div class="spec-strip" id="specStrip" aria-label="关键规格"></div>
+    </div>
+
+    <div class="split-2">
+      <div class="panel" id="panelHighlights">
+        <h2 class="panel-title"><span class="tick"></span>能力亮点</h2>
+        <div class="highlights" id="highlights"></div>
+      </div>
+      <div class="stack">
+        <div class="panel" id="panelMeta">
+          <h2 class="panel-title"><span class="tick"></span>规格与可用性</h2>
+          <div class="meta-list" id="metaList"></div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title"><span class="tick"></span>引用提醒</h2>
+          <p class="note">本站为个人整理的非官方资料站，数据来自 OpenAI 官方发布页、ChatGPT Learn 与 AWS Bedrock 模型卡。模型能力与价格可能调整，请以官方为准。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 基准 ================= -->
+  <section class="tab" id="tab-bench" aria-labelledby="tab-bench-title">
+    <div class="hero compact">
+      <p class="eyebrow">BENCHMARKS · 官方公布数据</p>
+      <h1 id="tab-bench-title">基准对比</h1>
+      <p class="lede">每个任务同时给出得分与单任务成本。Astra 在多数基准中得分最高，且成本显著低于同代前沿模型。</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="排序方式">
+        <button class="seg-btn is-active" data-sort="score">按得分排序</button>
+        <button class="seg-btn" data-sort="cost">按成本排序</button>
+      </div>
+      <p class="toolbar-note" id="benchNote"></p>
+    </div>
+
+    <div class="panel flush">
+      <div class="table-scroll">
+        <table class="bench" id="benchTable">
+          <thead><tr id="benchHead"></tr></thead>
+          <tbody id="benchBody"></tbody>
+        </table>
+      </div>
+      <p class="legend" id="benchLegend"></p>
+    </div>
+
+    <div class="charts" id="charts"></div>
+  </section>
+
+  <!-- ================= 实验台 ================= -->
+  <section class="tab" id="tab-lab" aria-labelledby="tab-lab-title">
+    <div class="hero compact">
+      <p class="eyebrow">PROMPT LAB · 本地模拟</p>
+      <h1 id="tab-lab-title">提示词实验台</h1>
+      <p class="lede">编写 system / user 提示词，估算 Token 与成本，导出可直接调用的请求代码。下方的流式输出为<strong>本地模拟</strong>，用于演示交互，不会调用任何真实 API。</p>
+    </div>
+
+    <div class="lab">
+      <div class="panel">
+        <h2 class="panel-title"><span class="tick"></span>提示词</h2>
+        <label class="field">
+          <span class="field-label">SYSTEM</span>
+          <textarea id="sysPrompt" rows="4" spellcheck="false"></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">USER</span>
+          <textarea id="userPrompt" rows="6" spellcheck="false"></textarea>
+        </label>
+        <div class="preset-row" id="labRecipes"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span class="tick"></span>参数</h2>
+        <div class="param-grid">
+          <label class="slider">
+            <span>temperature</span>
+            <input type="range" id="temp" min="0" max="2" step="0.1" value="1" />
+            <output id="tempOut">1.0</output>
+          </label>
+          <label class="slider">
+            <span>max output tokens</span>
+            <input type="range" id="maxTok" min="1000" max="130000" step="1000" value="8000" />
+            <output id="maxTokOut">8,000</output>
+          </label>
+          <label class="slider">
+            <span>reasoning effort</span>
+            <select id="effort">
+              <option value="low">low</option>
+              <option value="medium" selected>medium</option>
+              <option value="high">high</option>
+              <option value="max">max</option>
+            </select>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="persistent" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>persistent mode（持续模式）</span>
+          </label>
+        </div>
+
+        <div class="usage" id="usage"></div>
+
+        <div class="export">
+          <div class="seg" role="group" aria-label="导出格式">
+            <button class="seg-btn is-active" data-format="json">JSON</button>
+            <button class="seg-btn" data-format="python">Python</button>
+            <button class="seg-btn" data-format="curl">cURL</button>
+          </div>
+          <pre class="code" id="codeOut"></pre>
+          <div class="export-actions">
+            <button class="btn ghost" id="copyBtn">复制代码</button>
+            <button class="btn primary" id="mockBtn">模拟流式输出</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel flush mock">
+      <div class="mock-head"><span class="tick"></span>模拟输出 <span class="badge">本地演示 · 未调用 API</span></div>
+      <pre class="mock-out" id="mockOut">点击「模拟流式输出」查看交互演示。</pre>
+    </div>
+  </section>
+
+  <!-- ================= 配方 ================= -->
+  <section class="tab" id="tab-recipes" aria-labelledby="tab-recipes-title">
+    <div class="hero compact">
+      <p class="eyebrow">RECIPES · 可直接复用的提示词</p>
+      <h1 id="tab-recipes-title">实战配方</h1>
+      <p class="lede">针对 Astra 的原生音视频、持续模式与智能体编程能力整理。点「载入实验台」即可带着模板去调参。</p>
+    </div>
+    <div class="recipe-grid" id="recipeGrid"></div>
+  </section>
+
+  <!-- ================= 迁移 ================= -->
+  <section class="tab" id="tab-migrate" aria-labelledby="tab-migrate-title">
+    <div class="hero compact">
+      <p class="eyebrow">MIGRATION · GPT-6.2 Astra → GPT-6.3 Astra</p>
+      <h1 id="tab-migrate-title">迁移指南</h1>
+      <p class="lede">API 价格与 6.2 保持一致，主要变化在模型 ID、音视频输入、持续模式与速度。</p>
+    </div>
+    <div class="panel flush">
+      <div class="table-scroll">
+        <table class="migrate" id="migrateTable">
+          <thead><tr><th>从</th><th>到</th><th>说明</th></tr></thead>
+          <tbody id="migrateBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel checklist">
+      <h2 class="panel-title"><span class="tick"></span>迁移检查清单</h2>
+      <ul id="migrateChecklist"></ul>
+    </div>
+  </section>
+
+  <!-- ================= 来源 ================= -->
+  <section class="tab" id="tab-sources" aria-labelledby="tab-sources-title">
+    <div class="hero compact">
+      <p class="eyebrow">SOURCES · 数据可追溯</p>
+      <h1 id="tab-sources-title">来源与说明</h1>
+      <p class="lede">所有规格与基准数据来自以下公开来源；页面为静态快照，不实时更新。</p>
+    </div>
+    <div class="panel">
+      <ul class="sources" id="sourceList"></ul>
+      <p class="note">方法说明：基准条目与成本数字取自 OpenAI 官方发布页中的对比表；上下文窗口与最大输出取自 AWS Bedrock 模型卡；发布信息参考官方与公开报道。若与官方最新数据不一致，以官方为准。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>ASTRA CONSOLE v1.0.0</span>
+  <span>非官方资料站 · 纯前端 · 静态数据</span>
+  <span>© 2026 xdwty520-collab · MIT</span>
+</footer>
+
+<div id="test-output" hidden></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
