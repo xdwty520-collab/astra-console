@@ -1,5 +1,7 @@
 # Astra Console
 
+[![CI](https://github.com/xdwty520-collab/astra-console/actions/workflows/ci.yml/badge.svg)](https://github.com/xdwty520-collab/astra-console/actions/workflows/ci.yml)
+
 > **GPT-6.3 Astra** 的开源资料站与提示词实验台：官方规格、基准对比、提示词工坊、迁移指南，全部可追溯来源。
 > 纯前端、零依赖、静态数据，可离线运行，也可部署到 GitHub Pages。
 
