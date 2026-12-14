@@ -5,5 +5,5 @@
    3. 把地址填到下方 goatcounter 字段，提交后 GitHub Pages 会自动更新
 */
 window.SITE_CONFIG = {
-  goatcounter: "" // e.g. "https://xdwty520.goatcounter.com/count"
+  goatcounter: "https://astra-console.goatcounter.com/count"
 };
