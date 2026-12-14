@@ -27,6 +27,7 @@ Astra Console 把这两件事放进一个可离线运行的静态站点里。
 | 🔗 **来源** | 每个数据点的出处链接与方法说明 |
 
 ![基准对比](assets/screenshot-bench.jpg)
+![模型对比](assets/screenshot-compare.jpg)
 ![提示词实验台](assets/screenshot-lab.jpg)
 
 ## 快速开始
@@ -98,3 +99,25 @@ astra-console/
 [MIT](LICENSE) © 2026 xdwty520-collab
 
 > 本站为非官方资料整理，与 OpenAI 无隶属关系。GPT、ChatGPT 等为 OpenAI 商标。
+
+## v1.2 新增
+
+| 功能 | 说明 |
+|---|---|
+| 🧬 **模型对比页** | 从基准数据聚合：胜场、平均得分、平均单任务成本，点击卡片可跳转筛选 |
+| ⬇️ **CSV 导出** | 一键导出当前筛选/排序后的基准数据（benchmark, category, model, score, cost）|
+| 🧮 **按月成本估算** | 实验台内置：调用次数 × 输入/输出 tokens → 每月美元成本（按 $8 / $40 每百万 Token）|
+| 🔗 **可分享筛选状态** | 类别、排序写入 URL 参数，复制链接即可分享同一视图 |
+
+## 访问统计（可选）
+
+本站内置 [GoatCounter](https://www.goatcounter.com/) 集成（隐私友好、无 Cookie、免费）：
+
+1. 注册 GoatCounter 并新建站点，得到形如 `https://YOURCODE.goatcounter.com/count` 的地址
+2. 打开 `assets/config.js`，把地址填进 `goatcounter` 字段
+3. 提交推送，GitHub Pages 自动更新即可生效
+
+> 未填写时不会加载任何统计脚本，也不会发起任何网络请求。
+
+![访问统计徽章](https://hits.sh/github.com/xdwty520-collab/astra-console.svg)
+

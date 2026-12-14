@@ -20,7 +20,21 @@
     'nav.lab': ['实验台', 'Playground'],
     'nav.recipes': ['配方', 'Recipes'],
     'nav.migrate': ['迁移', 'Migration'],
+    'nav.compare': ['模型', 'Models'],
     'nav.sources': ['来源', 'Sources'],
+    'bench.csv': ['导出 CSV', 'Export CSV'],
+    'compare.title': ['模型对比', 'Model comparison'],
+    'compare.lede': ['按基准数据聚合出的模型档案：胜场（各基准最高分次数）、平均得分、平均单任务成本。', 'Model profiles derived from benchmark data: wins (times a model tops a benchmark), average score, average per-task cost.'],
+    'compare.note': ['统计口径：只统计官方公布过数据的基准；平均成本为单任务成本的算术平均；胜场 = 该模型在某基准得分最高（并列最高均计入）。', 'Method: only benchmarks with published data; average cost is the arithmetic mean of per-task costs; wins = model ties for the best score on a benchmark (ties count for all).'],
+    'compare.wins': ['胜场', 'Wins'],
+    'compare.avgScore': ['平均得分', 'Avg score'],
+    'compare.avgCost': ['平均成本', 'Avg cost'],
+    'compare.best': ['最佳基准', 'Best benchmark'],
+    'calc.title': ['按月成本估算', 'Monthly cost estimate'],
+    'calc.calls': ['每天调用次数', 'Calls / day'],
+    'calc.in': ['平均输入 tokens', 'Avg input tokens'],
+    'calc.out': ['平均输出 tokens', 'Avg output tokens'],
+    'calc.result': ['每月成本估算', 'Estimated monthly cost'],
     'panel.highlights': ['能力亮点', 'Highlights'],
     'panel.meta': ['规格与可用性', 'Specs & availability'],
     'panel.notice': ['引用提醒', 'Disclaimer'],
@@ -66,10 +80,12 @@
     renderOverview();
     renderBench();
     renderRecipes();
+    renderCompare();
     renderMigrate();
     renderSources();
     initLabTexts();
     updateMockPlaceholder();
+    if (document.querySelector('#calcResult')) updateCalc();
   }
 
   /* ---------------- 星空 ---------------- */
@@ -195,6 +211,15 @@
       '★ = 该基准最高分；$ = 单任务成本；青色成本 = ≤ $6/任务。数据来自 OpenAI 官方发布页对比表。',
       '★ = best score on that benchmark; $ = per-task cost; cyan = ≤ $6/task. Source: OpenAI announcement comparison table.'
     );
+    // 同步筛选/排序到 URL，便于分享
+    try {
+      const u = new URLSearchParams(location.search);
+      if (benchCat === 'all') u.delete('cat'); else u.set('cat', benchCat);
+      if (benchSort === 'score') u.delete('sort'); else u.set('sort', benchSort);
+      if (u.get('lang')) { /* keep */ } else { u.delete('lang'); }
+      const qs = u.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    } catch {}
     renderCharts(rows);
   }
 
@@ -260,6 +285,86 @@
     $('#charts').innerHTML =
       '<div class="chart-box"><h3>' + pick('得分对比', 'Score comparison') + '</h3><p>' + pick('Astra vs 该基准最强竞品（满分 100）', 'Astra vs the best competitor per benchmark (max 100)') + '</p>' + svg1 + legend1 + '</div>' +
       '<div class="chart-box"><h3>' + pick('成本 × 得分', 'Cost × score') + '</h3><p>' + pick('越靠左上越"高性价比"：同一基准里 Astra 的点通常更靠左', 'Top-left is best value: Astra points usually sit further left') + '</p>' + svg2 + legend2 + '</div>';
+  }
+
+  /* ---------------- 模型对比（由基准聚合） ---------------- */
+  function renderCompare() {
+    const models = D.models;
+    const stats = models.map((m) => {
+      const rows = D.benchmarks
+        .map((b) => ({ b, r: b.results[m.key] }))
+        .filter((x) => x.r);
+      const scores = rows.map((x) => x.r.score);
+      const costs = rows.map((x) => x.r.cost).filter((c) => c != null);
+      let wins = 0;
+      D.benchmarks.forEach((b) => {
+        const vals = models.map((mm) => (b.results[mm.key] ? b.results[mm.key].score : null)).filter((v) => v != null);
+        const max = Math.max(...vals);
+        if (b.results[m.key] && b.results[m.key].score === max) wins++;
+      });
+      const best = rows.slice().sort((a, b2) => b2.r.score - a.r.score)[0];
+      return {
+        model: m,
+        wins,
+        avgScore: scores.reduce((a, b2) => a + b2, 0) / (scores.length || 1),
+        avgCost: costs.length ? costs.reduce((a, b2) => a + b2, 0) / costs.length : null,
+        best: best ? best.b : null,
+        n: rows.length,
+      };
+    }).sort((a, b2) => b2.wins - a.wins || b2.avgScore - a.avgScore);
+
+    $('#compareGrid').innerHTML = stats.map((s) => {
+      const m = s.model;
+      return '<div class="panel compare-card" style="--mc:' + m.color + '" data-model="' + m.key + '">' +
+        '<div class="cmp-head"><span class="cmp-dot"></span><h3>' + m.label + '</h3><span class="cmp-vendor">' + pick(m.note, m.noteEn) + '</span></div>' +
+        '<div class="cmp-stats">' +
+          '<div><b>' + s.wins + '</b><span>' + pick('胜场', 'Wins') + '</span></div>' +
+          '<div><b>' + s.avgScore.toFixed(1) + '</b><span>' + pick('平均得分', 'Avg score') + '</span></div>' +
+          '<div><b>' + (s.avgCost == null ? '—' : '$' + s.avgCost.toFixed(2)) + '</b><span>' + pick('平均成本', 'Avg cost') + '</span></div>' +
+        '</div>' +
+        '<div class="cmp-bar"><span style="width:' + Math.min(100, s.avgScore) + '%"></span></div>' +
+        '<p class="cmp-note">' + pick('统计基准数：', 'Benchmarks counted: ') + s.n +
+        (s.best ? ' · ' + pick('最佳：', 'Best: ') + s.best.name + '（' + s.best.results[m.key].score.toFixed(1) + '）' : '') + '</p>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ---------------- CSV 导出 ---------------- */
+  function exportCSV() {
+    let rows = D.benchmarks.filter((b) => benchCat === 'all' || b.category === benchCat);
+    rows = [...rows].sort((a, b) => benchSort === 'cost'
+      ? ((a.results.astra.cost ?? 1e9) - (b.results.astra.cost ?? 1e9))
+      : (b.results.astra.score || 0) - (a.results.astra.score || 0));
+    const lines = [['benchmark', 'category', 'model', 'score', 'cost_usd_per_task'].join(',')];
+    rows.forEach((b) => D.models.forEach((m) => {
+      const r = b.results[m.key];
+      if (!r) return;
+      lines.push([JSON.stringify(b.name), JSON.stringify(b.categoryEn), JSON.stringify(m.label), r.score, r.cost ?? ''].join(','));
+    }));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'astra-benchmarks-' + (benchCat === 'all' ? 'all' : benchCat) + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+
+  /* ---------------- 按月成本估算 ---------------- */
+  function updateCalc() {
+    const m = D.model;
+    const calls = parseInt($('#calcCalls').value, 10);
+    const inTok = parseInt($('#calcIn').value, 10);
+    const outTok = parseInt($('#calcOut').value, 10);
+    $('#calcCallsOut').textContent = calls.toLocaleString('en-US');
+    $('#calcInOut').textContent = inTok.toLocaleString('en-US');
+    $('#calcOutOut').textContent = outTok.toLocaleString('en-US');
+    const monthlyTokensIn = calls * 30 * inTok;
+    const monthlyTokensOut = calls * 30 * outTok;
+    const cost = (monthlyTokensIn / 1e6) * m.pricing.input + (monthlyTokensOut / 1e6) * m.pricing.output;
+    $('#calcResult').textContent = pick(
+      '约 ' + calls.toLocaleString() + ' 次/天 × 30 天：输入 ' + (monthlyTokensIn / 1e6).toFixed(2) + 'M tokens，输出 ' + (monthlyTokensOut / 1e6).toFixed(2) + 'M tokens → 每月约 $' + cost.toFixed(2),
+      calls.toLocaleString() + ' calls/day × 30 days: ' + (monthlyTokensIn / 1e6).toFixed(2) + 'M input, ' + (monthlyTokensOut / 1e6).toFixed(2) + 'M output → about $' + cost.toFixed(2) + ' / month'
+    );
   }
 
   /* ---------------- 实验台 ---------------- */
@@ -525,7 +630,7 @@
     try {
       const checks = {
         data: !!D && !!D.model && D.benchmarks.length === 8 && D.models.length === 4,
-        benchRows: document.querySelectorAll('#benchBody tr').length === 8,
+        benchRows: document.querySelectorAll('#benchBody tr').length === D.benchmarks.filter((b) => benchCat === 'all' || b.category === benchCat).length,
         charts: document.querySelectorAll('#charts svg').length === 2,
         catChips: document.querySelectorAll('#catChips .chip-btn').length === D.categories.length + 1,
         specStrip: document.querySelectorAll('#specStrip .spec').length === 6,
@@ -538,6 +643,9 @@
         usage: (document.querySelector('#usage').textContent || '').toLowerCase().includes('token'),
         live: !!document.querySelector('#liveBox') && !!document.querySelector('#apiEndpoint'),
         langToggle: !!document.querySelector('#langBtn'),
+        compareCards: document.querySelectorAll('#compareGrid .compare-card').length === 4,
+        csvBtn: !!document.querySelector('#csvBtn'),
+        calc: !!document.querySelector('#calcResult') && (document.querySelector('#calcResult').textContent || '').length > 0,
       };
       const ok = Object.values(checks).every(Boolean);
       out.hidden = false;
@@ -556,6 +664,9 @@
       lang = qLang;
       localStorage.setItem('astra-lang', lang);
     }
+    const qCat = params.get('cat');
+    if (qCat && D.categories.includes(qCat)) benchCat = qCat;
+    if (params.get('sort') === 'cost') benchSort = 'cost';
     initStars();
     initTabs();
     initLab();
@@ -576,6 +687,13 @@
       benchCat = btn.dataset.cat;
       renderBench();
     });
+    const csvBtn = $('#csvBtn');
+    if (csvBtn) csvBtn.addEventListener('click', exportCSV);
+    ['calcCalls', 'calcIn', 'calcOut'].forEach((id) => {
+      const el = $('#' + id);
+      if (el) el.addEventListener('input', updateCalc);
+    });
+    updateCalc();
     applyLang();
     if (/[?&]test=1/.test(location.search)) runTests();
   }

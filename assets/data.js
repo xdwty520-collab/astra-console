@@ -3,7 +3,7 @@
    数据来源：OpenAI 官方发布页 / AWS Bedrock 模型卡 / 公开报道
    ========================================================= */
 window.ASTRA_DATA = {
-  version: "1.1.0",
+  version: "1.2.0",
   model: {
     name: "GPT-6.3 Astra",
     apiId: "gpt-6.3-astra",
